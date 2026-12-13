@@ -661,6 +661,12 @@ void ConnectedPath::sendOutputBufferToRadio(uint8_t connid, bool forward, uint16
   LIB_LOGVV(TAG, "ConnectedPath::sendOutputBufferToRadio connid %d size %d from %06X:%04X %s to %06X:%04X",
             connid, datasize, mConnectsions[connid].sourceAddr, mConnectsions[connid].sourceHandle, FORWARD2TXT(forward),
             mConnectsions[connid].destAddr, mConnectsions[connid].destHandle);
+  
+  // A connection that ends on the coordinator itself must be answered on the serial port
+  if (!forward && mConnectsions[connid].sourceAddr == CONNPATH_COORDINATOR_ADDRESS) {
+    sendUartPacket(CONNPATH_SEND_DATA, mConnectsions[connid].sourceHandle, data, datasize);
+    return;
+  }
 
   ConnectedPathPacket *pkt = createPacket(
     CONNPATH_SEND_DATA, datasize, 
